@@ -83,7 +83,7 @@ public class Grappling : MonoBehaviour
         pm.JumpToPosition(grapplePoint, highestPointOnArc);
 
 
-        Invoke(nameof(StopGrappling), 1f);
+        Invoke(nameof(StopGrappling), 3f);
     }
 
     public void StopGrappling()
