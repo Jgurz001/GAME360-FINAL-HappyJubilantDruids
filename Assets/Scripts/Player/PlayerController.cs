@@ -9,7 +9,7 @@ public class PlayerController : MonoBehaviour
     // Current State Machine
     public enum PlayerState { Run, Jump, Attack, Hurt, Dead }
 
- 
+
 
     public bool activeGrapple;
     public bool swinging;
@@ -29,6 +29,9 @@ public class PlayerController : MonoBehaviour
     // Camera used to calculate movement
     [SerializeField] private Transform cameraTransform;
     public float swingSpeed;
+
+
+    public float sprintSpeed;
 
     // Had to make this so the grapple worked going down instead of just up
     [SerializeField] private float downwardGrapple = 15f;
@@ -61,8 +64,15 @@ public class PlayerController : MonoBehaviour
     // Tracks for if the player can jump
     private bool isGrounded = false;
 
+    // Byte I did not comment this out because I did not feel like it
+    [Header("Key Bindings")]
+    public KeyCode sprintKey = KeyCode.LeftShift;
+
     //Reference to the Animator Component
     private Animator animator;
+
+
+
 
     // Called when script instance is being loaded
     void Awake()
@@ -86,7 +96,7 @@ public class PlayerController : MonoBehaviour
     {
         // Set players health back to max
         health = maxHealth;
-       
+
         // Find and update the health bar
         healthBar = GetComponentInChildren<FloatingHealthBar>();
         healthBar.UpdateHealthBar(health, maxHealth);
@@ -95,12 +105,12 @@ public class PlayerController : MonoBehaviour
         // Get reference to the Animator components
         //This was all learned from Faktory Studios on YouTube
         animator = GetComponent<Animator>();
-        
+
         // Find main camera if there was not one assigned
         if (cameraTransform == null && Camera.main != null)
         {
             cameraTransform = Camera.main.transform;
-        
+
         }
 
     }
@@ -108,9 +118,11 @@ public class PlayerController : MonoBehaviour
     // Called once per frame
     void Update()
     {
-       
 
-        if (Time.timeScale == 0f) 
+        // Another thing in the tutorial call the state handler method
+        // StateHandler();
+
+        if (Time.timeScale == 0f)
         {
             return;
         }
@@ -118,19 +130,18 @@ public class PlayerController : MonoBehaviour
         timer += Time.deltaTime;
 
 
-        switch (State) 
+        switch (State)
         {
             case PlayerState.Run: TickRun(); break;
             case PlayerState.Hurt: TickHurt(); break;
             case PlayerState.Jump: TickJump(); break;
             case PlayerState.Attack: TickAttack(); break;
             case PlayerState.Dead: TickDead(); break;
-           
+
         }
 
     }
 
- 
 
     private void SwitchTo(PlayerState next)
     {
@@ -170,7 +181,7 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    private void playerMovement() 
+    private void playerMovement()
     {
         if (activeGrapple) return;
         if (swinging) return;
@@ -217,10 +228,14 @@ public class PlayerController : MonoBehaviour
 
         }
 
+        // Use sprint speed only while grounded and holding shift
+        float currentSpeed = isGrounded && Input.GetKey(sprintKey) ? sprintSpeed : moveSpeed;
+
+
         // Keep the Rigidbody's current vertical speed for jump
         Vector3 velocity = rb.linearVelocity;
         //Apply camera-relative horizontal movement
-        rb.linearVelocity = new Vector3(moveDirection.x * moveSpeed, velocity.y, moveDirection.z * moveSpeed);
+        rb.linearVelocity = new Vector3(moveDirection.x * currentSpeed, velocity.y, moveDirection.z * currentSpeed);
 
     }
 
@@ -234,7 +249,7 @@ public class PlayerController : MonoBehaviour
         {
             isGrounded = false;
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-            
+
             //Play jump animation
             animator.SetTrigger("Jump");
             Debug.Log("Player jumped!");
@@ -242,7 +257,7 @@ public class PlayerController : MonoBehaviour
 
         playerMovement();
 
- 
+
     }
 
 
@@ -330,9 +345,9 @@ public class PlayerController : MonoBehaviour
         if (timer >= attackTime)
         {
             SwitchTo(PlayerState.Run);
-        
+
         }
-        
+
     }
     // Shows the range of the player/enemy in the scene, good for adjusting
     private void OnDrawGizmosSelected()
@@ -346,13 +361,13 @@ public class PlayerController : MonoBehaviour
     }
 
     //Method for player/enemy taking damage
-    public void TakeDamage(float damageAmount) 
+    public void TakeDamage(float damageAmount)
     {
-       // Prevent repeated damage during hurt or dead states
+        // Prevent repeated damage during hurt or dead states
         if (State == PlayerState.Hurt || State == PlayerState.Dead)
         {
             return;
-        
+
         }
         // Take player damage
         health -= damageAmount;
@@ -367,7 +382,7 @@ public class PlayerController : MonoBehaviour
         {
             SwitchTo(PlayerState.Hurt);
 
-        } 
+        }
     }
 
     private void TickHurt()
@@ -388,24 +403,24 @@ public class PlayerController : MonoBehaviour
         {
             //Call game over panel
             gameUI.postGameOver();
-        }   
+        }
     }
 
-    
+
     private Vector3 velocityToSet;
 
-    private void SetVelocity() 
+    private void SetVelocity()
     {
-       
+
         rb.linearVelocity = velocityToSet;
 
     }
 
-    public void ResetRestrictions() 
+    public void ResetRestrictions()
     {
         activeGrapple = false;
     }
-   
+
     public void JumpToPosition(Vector3 targetPosition, float trajectoryHeight)
     {
 
@@ -417,15 +432,15 @@ public class PlayerController : MonoBehaviour
         {
             velocityToSet = directionToTarget.normalized * downwardGrapple;
         }
-        else 
+        else
         {
             velocityToSet = CalculateJumpVelocity(transform.position, targetPosition, trajectoryHeight);
         }
 
-           
+
 
         Invoke(nameof(SetVelocity), 0.1f);
-        
+
     }
 
     public Vector3 CalculateJumpVelocity(Vector3 startPoint, Vector3 endPoint, float trajectoryHeight)
