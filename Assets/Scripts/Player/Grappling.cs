@@ -28,10 +28,6 @@ public class Grappling : MonoBehaviour
 
     private bool grappling;
 
-
-
-
-
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -63,8 +59,6 @@ public class Grappling : MonoBehaviour
         lr.SetPosition(1, grapplePoint);
 
     }
-
- 
 
     private void ExecuteGrapple()
     {
