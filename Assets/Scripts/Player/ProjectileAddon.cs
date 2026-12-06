@@ -2,33 +2,47 @@ using UnityEngine;
 
 public class ProjectileAddon : MonoBehaviour
 {
-    private Rigidbody rb;
+    [SerializeField] private float damage = 25f;
+    [SerializeField] private float ballDisappear = 5f;
 
-    private bool targetHit;
+    private float expiresAt;
+    private bool spent;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    private void Start()
+
+
+    private void OnEnable()
     {
-        rb = GetComponent<Rigidbody>();
+        //Reset every time the pool reuses the ball
+        spent = false;
+        expiresAt = Time.time + ballDisappear;
     }
 
+
+    public void Update()
+    {
+        //Put ball back within the pool if it doesnt hit
+        if (Time.time >= expiresAt)
+        {
+            gameObject.SetActive(false);
+        }
+    }
     private void OnCollisionEnter(Collision collision)
     {
-        // make sure to stick to the first target you hit
-        if (targetHit)
+        // Stop throw from dealing damage two times
+        if (spent || !isActiveAndEnabled) { return; }
+        spent = true;
+
+        // Enemy script 
+        Enemy enemy = collision.collider.GetComponentInParent<Enemy>();
+
+        // Damage enemies but not walls and floors because what does that makes sense
+        if (enemy != null)
         {
-            return;
-        }
-        else
-        { 
-            targetHit = true; 
+            enemy.TakeDamage(damage);
         }
 
-        // Projectile stick to surface
-        rb.isKinematic = true;
-
-        // Projectile moves with target
-        transform.SetParent(collision.transform);
+        //Hide ball without destroying so it can be thrown again
+        gameObject.SetActive(false);   
     }
 
 }

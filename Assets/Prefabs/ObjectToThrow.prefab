@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7204920738541176012}
   - component: {fileID: 7309556504291868096}
   - component: {fileID: 4371116097771077715}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: ObjectToThrow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
