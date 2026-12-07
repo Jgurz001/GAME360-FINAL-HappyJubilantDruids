@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// REFERENCE: https://www.youtube.com/watch?v=7fdSYc8WElo
 public class SpinningPlatforms : MonoBehaviour
 {
 
