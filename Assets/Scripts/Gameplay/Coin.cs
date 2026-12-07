@@ -9,7 +9,9 @@ public class Coin : MonoBehaviour
     public int scoreValue = 20;
     public float rotationSpeed = 50f;
     public Vector3 spin = new Vector3(30f, 50f, 30f);
+
    
+    [SerializeField] private AudioClip coinSound;
 
     // Update is called once per frame
     void Update()
@@ -31,6 +33,13 @@ public class Coin : MonoBehaviour
 
             if (player != null)
             {
+                //Play from the player so the sound survives when the coin is collected
+                AudioSource source = player.GetComponent<AudioSource>();
+                if (source != null) 
+                {
+                    source.PlayOneShot(coinSound);
+                }
+
                 // Add score to player
                 //player.AddScore(scoreValue);
                 OnCoinCollected?.Invoke(scoreValue);
