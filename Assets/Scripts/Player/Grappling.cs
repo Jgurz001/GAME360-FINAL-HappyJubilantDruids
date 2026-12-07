@@ -27,6 +27,8 @@ public class Grappling : MonoBehaviour
     public KeyCode grapplingKey = KeyCode.Mouse1;
 
     private bool grappling;
+    private float ropeProgress;
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -54,9 +56,12 @@ public class Grappling : MonoBehaviour
 
             Invoke(nameof(StopGrappling), grappleDelayTime);
         }
+        ropeProgress = 0f;
+        lr.positionCount = 2;
+        lr.SetPosition(0, gunTip.position);
+        lr.SetPosition(1, gunTip.position);
 
         lr.enabled = true;
-        lr.SetPosition(1, grapplePoint);
 
     }
 
@@ -102,7 +107,16 @@ public class Grappling : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (grappling)
-            lr.SetPosition(0, gunTip.position);
+        if (!grappling) return;
+
+        // Extend the rop from the gun to the target over 0.12 seconds
+        ropeProgress = Mathf.MoveTowards(ropeProgress, 1f, Time.deltaTime / 0.12f);
+
+        // Keep the start attached to the gun as the player moves.
+        Vector3 tip = gunTip.position;
+        lr.SetPosition(0, tip);
+
+        //Move the far end from the gun tip toward the hit point
+        lr.SetPosition(1, Vector3.Lerp(tip, grapplePoint, ropeProgress));
     }
 }
