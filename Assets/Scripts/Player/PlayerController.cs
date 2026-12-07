@@ -12,7 +12,7 @@ public class PlayerController : MonoBehaviour
 
 
     public bool activeGrapple;
-    
+    public bool isDashing;
 
     public PlayerState State { get; private set; } = PlayerState.Run;
     private float timer;            // how long we've been in this state
@@ -183,7 +183,7 @@ public class PlayerController : MonoBehaviour
 
     private void playerMovement()
     {
-        if (activeGrapple) return;
+        if (activeGrapple || isDashing) return;
         
 
         // Get input from keyboard
