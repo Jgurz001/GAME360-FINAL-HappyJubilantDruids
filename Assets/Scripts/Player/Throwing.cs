@@ -26,6 +26,9 @@ public class Throwing : MonoBehaviour
 
     [SerializeField] private LayerMask throwAimMask;
 
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioClip throwSound;
+
     private void Awake()
     {
         // Make all balls once instead of one per throw
@@ -91,6 +94,10 @@ public class Throwing : MonoBehaviour
         Vector3 forceToAdd = forceDirection * throwForce + transform.up * throwUpwardForce;
 
         projectileRb.AddForce(forceToAdd, ForceMode.Impulse);
+        if (sfxSource != null && throwSound != null)
+        {
+            sfxSource.PlayOneShot(throwSound);
+        }
 
         // Implement throwCooldown
         Invoke(nameof(ResetThrow), throwCooldown);

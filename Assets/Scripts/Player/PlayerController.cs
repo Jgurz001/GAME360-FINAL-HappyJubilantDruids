@@ -9,10 +9,10 @@ public class PlayerController : MonoBehaviour
     // Current State Machine
     public enum PlayerState { Run, Jump, Attack, Hurt, Dead }
 
-
-
     public bool activeGrapple;
-    
+    public bool isDashing;
+
+
 
     public PlayerState State { get; private set; } = PlayerState.Run;
     private float timer;            // how long we've been in this state
@@ -71,7 +71,8 @@ public class PlayerController : MonoBehaviour
     //Reference to the Animator Component
     private Animator animator;
 
-
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioClip deathSound;
 
 
     // Called when script instance is being loaded
@@ -183,7 +184,7 @@ public class PlayerController : MonoBehaviour
 
     private void playerMovement()
     {
-        if (activeGrapple) return;
+        if (activeGrapple || isDashing) return;
         
 
         // Get input from keyboard
@@ -376,6 +377,10 @@ public class PlayerController : MonoBehaviour
         //Kill player/ end game at zero
         if (health <= 0f)
         {
+            if (sfxSource != null && deathSound != null) 
+            {
+                sfxSource.PlayOneShot(deathSound);
+            }
             SwitchTo(PlayerState.Dead);
         }
         else

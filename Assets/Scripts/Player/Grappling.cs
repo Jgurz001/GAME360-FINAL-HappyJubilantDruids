@@ -29,6 +29,8 @@ public class Grappling : MonoBehaviour
     private bool grappling;
     private float ropeProgress;
 
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioClip grappleSound;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -39,6 +41,11 @@ public class Grappling : MonoBehaviour
     private void StartGrapple()
     {
         if (grapplingCdTimer > 0) return;
+        // Play when the hook fires, whether it hits or misses.
+        if (sfxSource != null && grappleSound != null)
+        {
+            sfxSource.PlayOneShot(grappleSound);
+        }
         grappling = true;
 
         

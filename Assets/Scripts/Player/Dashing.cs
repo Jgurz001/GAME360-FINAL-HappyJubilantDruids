@@ -33,21 +33,35 @@ public class Dashing : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(dashKey))
+        // Don't read dash input while the game is paused.
+        if (Time.timeScale == 0f) return;
+
+        dashCdTimer -= Time.deltaTime;
+
+        if (Input.GetKeyDown(dashKey) && dashCdTimer <= 0f && !pm.isDashing)
             Dash();
     }
     private void Dash()
     {
-        Vector3 forceToApply = orientation.forward * dashForce + orientation.up * dashUpwardForce;
+        // Use where the camera is looking, without aiming into the sky or floor.
+        Vector3 direction = Vector3.ProjectOnPlane(playerCam.forward, Vector3.up);
+        if (direction.sqrMagnitude < 0.0001f) return;
+
+        pm.isDashing = true;
+        dashCdTimer = dashCd;
+
+        Vector3 forceToApply =
+            direction.normalized * dashForce + Vector3.up * dashUpwardForce;
 
         rb.AddForce(forceToApply, ForceMode.Impulse);
 
+        // Give normal movement control again when the dash ends.
         Invoke(nameof(ResetDash), dashDuration);
     }
 
     private void ResetDash() 
     {
-
+        pm.isDashing = false;
     }
 
 
